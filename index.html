@@ -3,111 +3,220 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>카운트다운 타이머</title>
+  <title>카운트다운 타이머 · Pastel</title>
+  <meta name="color-scheme" content="light dark" />
   <style>
-    :root { --fg:#111; --bg:#fff; --muted:#6b7280; --accent:#2563eb; --danger:#ef4444; }
-    @media (prefers-color-scheme: dark){:root{--fg:#e5e7eb;--bg:#0b0f16;--muted:#9ca3af;--accent:#60a5fa}}
+    /* ========= Pastel Cute Notebook Style ========= */
+    :root{
+      --bg: #fff7fb;          /* very light pink */
+      --bg2:#fffaf2;          /* cream */
+      --ink:#374151;          /* soft gray-black */
+      --muted:#8b8e98;        
+      --primary:#ff9aa2;      /* pastel pink */
+      --primary-ink:#7a1d27;  
+      --mint:#b5ead7;         /* pastel mint */
+      --lemon:#fffd98;        /* pastel yellow */
+      --peach:#ffdac1;        /* pastel peach */
+      --shadow: 0 10px 30px rgba(0,0,0,.06);
+      --radius: 22px;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{
+        --bg:#1a1b1e; --bg2:#202226; --ink:#e7e9ee; --muted:#a1a6b3;
+        --primary:#ff8ea0; --primary-ink:#46151a; --mint:#78e7c7; --lemon:#fff07a; --peach:#ffc8a8;
+        --shadow: 0 10px 30px rgba(0,0,0,.45);
+      }
+    }
     html,body{height:100%}
-    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,Apple SD Gothic Neo,Noto Sans KR,sans-serif;background:var(--bg);color:var(--fg);}
-    .wrap{max-width:720px;margin:0 auto;padding:24px}
-    h1{font-size:20px;margin:0 0 12px}
-    .card{border:1px solid color-mix(in oklab, var(--fg) 12%, transparent);border-radius:16px;padding:16px}
-    .grid{display:grid;gap:12px;grid-template-columns:repeat(6,1fr)}
+    body{
+      margin:0; font-family: ui-rounded, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, var(--peach), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, var(--mint), transparent 50%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+    }
+    .wrap{max-width:820px;margin:0 auto;padding:28px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    h1{margin:0;font-size:20px;font-weight:800;letter-spacing:0.2px}
+    .note{font-size:13px;color:var(--muted)}
+
+    .card{
+      background:rgba(255,255,255,.7);
+      backdrop-filter: blur(8px) saturate(120%);
+      -webkit-backdrop-filter: blur(8px) saturate(120%);
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:20px;
+    }
+
+    .grid{display:grid;gap:12px;grid-template-columns:repeat(8,minmax(0,1fr))}
     .col-2{grid-column:span 2}
-    .col-6{grid-column:span 6}
-    label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
-    input[type="number"]{width:100%;border:1px solid color-mix(in oklab, var(--fg) 14%, transparent);border-radius:12px;padding:10px 12px;background:transparent;color:var(--fg);font-size:16px;appearance:textfield}
-    input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;margin:0}
-    .btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid color-mix(in oklab, var(--fg) 16%, transparent);padding:10px 14px;border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;font-weight:600}
-    .btn.primary{background:var(--accent);border-color:var(--accent);color:white}
-    .btn.destructive{border-color:var(--danger);color:var(--danger)}
-    .stack{display:flex;gap:8px;flex-wrap:wrap}
-    .center{display:flex;justify-content:center;margin:8px 0 4px}
-    .time{font-variant-numeric:tabular-nums;font-size:64px;font-weight:800}
-    progress{width:100%;height:10px;border:none;border-radius:999px;overflow:hidden;background:color-mix(in oklab, var(--fg) 10%, transparent)}
-    progress::-webkit-progress-value{background:var(--accent)}
-    .row{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font-size:13px}
+    .col-3{grid-column:span 3}
+    .col-8{grid-column:span 8}
+
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px 8px}
+    input[type="number"]{
+      width:100%;box-sizing:border-box;border-radius:999px;padding:12px 16px;font-size:16px;
+      border:1.5px dashed rgba(0,0,0,.15); background: linear-gradient(180deg, #fff, #fff7ff);
+      color:var(--ink); outline:none; transition:border-color .2s, box-shadow .2s;
+    }
+    input[type="number"]:focus{border-color:var(--primary); box-shadow:0 0 0 6px rgba(255,154,162,.15)}
+    input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{appearance:none;margin:0}
+
+    .buttons{display:flex;flex-wrap:wrap;gap:8px}
+    .btn{appearance:none;border:none;border-radius:16px;padding:12px 16px;font-weight:800;letter-spacing:.2px;cursor:pointer;transition:transform .03s ease, box-shadow .15s ease}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:var(--primary); color:#fff; box-shadow:0 6px 18px rgba(255,154,162,.35)}
+    .btn.mint{background:var(--mint); color:#114; box-shadow:0 6px 18px rgba(181,234,215,.35)}
+    .btn.peach{background:var(--peach); color:#522; box-shadow:0 6px 18px rgba(255,218,193,.35)}
+
+    .time{
+      font-variant-numeric: tabular-nums; letter-spacing:1.2px;
+      font-size: clamp(42px, 10vw, 96px); font-weight:900; text-align:center;
+      margin:18px 0 10px; text-shadow:0 3px 0 rgba(0,0,0,.04);
+    }
+
+    .bar{height:14px;border-radius:999px; background:linear-gradient(90deg, var(--primary), var(--peach), var(--lemon), var(--mint));
+      width:0%; transition:width .25s ease; box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
+
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin-top:8px}
+    .kbd{font:12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;border:1px solid rgba(0,0,0,.15);padding:3px 6px;border-radius:6px;background:rgba(255,255,255,.6)}
+
+    @media (max-width:560px){
+      .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+      .col-2{grid-column:span 2}
+      .col-3{grid-column:span 3}
+      .col-8{grid-column:span 6}
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>카운트다운 타이머</h1>
-    <div class="card">
-      <div class="grid" style="margin-bottom:12px">
-        <div class="col-2"><label>시간 (h)</label><input id="h" type="number" min="0" placeholder="0"></div>
-        <div class="col-2"><label>분 (m)</label><input id="m" type="number" min="0" max="59" placeholder="25"></div>
-        <div class="col-2"><label>초 (s)</label><input id="s" type="number" min="0" max="59" placeholder="0"></div>
-        <div class="col-6">
+    <header>
+      <h1>카운트다운 타이머</h1>
+      <div class="note">포커스용 · 파스텔 노트 테마</div>
+    </header>
+
+    <section class="card" aria-label="타이머">
+      <div class="grid" style="margin-bottom:10px">
+        <div class="col-2">
+          <label for="h">시간</label>
+          <input id="h" type="number" min="0" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="col-2">
+          <label for="m">분</label>
+          <input id="m" type="number" min="0" max="59" inputmode="numeric" placeholder="25" />
+        </div>
+        <div class="col-2">
+          <label for="s">초</label>
+          <input id="s" type="number" min="0" max="59" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="col-8">
           <label>&nbsp;</label>
-          <div class="stack">
+          <div class="buttons">
             <button id="start" class="btn primary">시작</button>
-            <button id="pause" class="btn">일시정지</button>
-            <button id="reset" class="btn destructive">리셋</button>
+            <button id="pause" class="btn mint">일시정지</button>
+            <button id="reset" class="btn peach">리셋</button>
           </div>
         </div>
       </div>
 
-      <div class="center"><div id="display" class="time">00:25:00</div></div>
-      <progress id="bar" max="1" value="0"></progress>
-      <div class="row">
-        <span>단축키: Space = 시작/일시정지, R = 리셋</span>
-        <span id="status">대기</span>
+      <div class="time" id="display" aria-live="polite">00:25:00</div>
+      <div style="background:rgba(0,0,0,.05);height:14px;border-radius:999px;overflow:hidden">
+        <div id="bar" class="bar"></div>
       </div>
-    </div>
+
+      <div class="row">
+        <div>
+          단축키: <span class="kbd">Space</span> 시작/일시정지 · <span class="kbd">R</span> 리셋
+        </div>
+        <div id="status">대기</div>
+      </div>
+    </section>
   </div>
 
   <script>
     const $ = id => document.getElementById(id);
-    const h=$("h"), m=$("m"), s=$("s"), start=$("start"), pause=$("pause"), reset=$("reset"),
-          display=$("display"), bar=$("bar"), status=$("status");
-    let endAt=null, remain=0, base=0, tickId=null, paused=false;
+    const h = $('h'), m = $('m'), s = $('s');
+    const startBtn = $('start'), pauseBtn = $('pause'), resetBtn = $('reset');
+    const display = $('display'), statusEl = $('status'), bar = $('bar');
 
-    function format(t){
-      t=Math.max(0,t|0);
-      const HH=String((t/3600)|0).padStart(2,"0");
-      const MM=String(((t%3600)/60)|0).padStart(2,"0");
-      const SS=String(t%60).padStart(2,"0");
-      return `${HH}:${MM}:${SS}`;
+    let endAt = null; // ms
+    let base = 0;     // sec
+    let timer = null;
+
+    // 저장된 마지막 입력 복원
+    (function restore(){
+      try{
+        const saved = JSON.parse(localStorage.getItem('timer:last')||'null');
+        if(saved){ h.value=saved.h||''; m.value=saved.m||''; s.value=saved.s||''; }
+      }catch{}
+      updateDisplay(getSec());
+    })();
+
+    function save(){
+      localStorage.setItem('timer:last', JSON.stringify({h:h.value||0,m:m.value||0,s:s.value||0}));
     }
 
     function getSec(){
-      return (parseInt(h.value||0)*3600)+(parseInt(m.value||25)*60)+(parseInt(s.value||0));
+      const H = Math.max(0, parseInt(h.value||0,10));
+      const M = Math.max(0, Math.min(59, parseInt(m.value||0,10)));
+      const S = Math.max(0, Math.min(59, parseInt(s.value||0,10)));
+      return H*3600 + M*60 + S;
     }
 
-    function updateDisplay(t){
-      display.textContent=format(t);
-      bar.value=1-(t/base);
+    function fmt(t){
+      t = Math.max(0, t|0);
+      const HH = String((t/3600|0)).padStart(2,'0');
+      const MM = String(((t%3600)/60|0)).padStart(2,'0');
+      const SS = String((t%60)).padStart(2,'0');
+      return `${HH}:${MM}:${SS}`;
+    }
+
+    function updateDisplay(sec){
+      display.textContent = fmt(sec);
+      if(base>0){ bar.style.width = (100*(1-sec/base)).toFixed(2)+'%'; } else { bar.style.width='0%'; }
     }
 
     function tick(){
-      const left=((endAt-Date.now())/1000)|0;
+      const left = Math.ceil((endAt - Date.now())/1000);
       updateDisplay(left);
-      if(left<=0){ clearInterval(tickId); status.textContent="완료"; }
+      if(left<=0){ clearInterval(timer); timer=null; statusEl.textContent='완료'; pulse(); }
     }
 
-    start.onclick=()=>{
-      base=getSec(); if(base<=0)return;
-      endAt=Date.now()+base*1000; status.textContent="동작 중";
-      clearInterval(tickId); tickId=setInterval(tick,250); tick();
-    };
+    function pulse(){
+      // 작은 피드백 애니메이션
+      bar.style.transition='none'; bar.style.width='100%';
+      setTimeout(()=>{ bar.style.transition='width .25s ease'; bar.style.width='0%'; }, 80);
+    }
 
-    pause.onclick=()=>{
-      clearInterval(tickId);
-      remain=((endAt-Date.now())/1000)|0; paused=true;
-      status.textContent="일시정지";
-    };
+    startBtn.addEventListener('click', ()=>{
+      base = getSec(); if(base<=0){ statusEl.textContent='시간을 입력하세요'; return; }
+      endAt = Date.now() + base*1000; save();
+      clearInterval(timer); timer = setInterval(tick, 250); statusEl.textContent='동작 중'; tick();
+    });
 
-    reset.onclick=()=>{
-      clearInterval(tickId); paused=false; status.textContent="대기";
-      updateDisplay(getSec()); bar.value=0;
-    };
+    pauseBtn.addEventListener('click', ()=>{
+      if(!timer) return; clearInterval(timer); timer=null;
+      const left = Math.max(0, Math.ceil((endAt - Date.now())/1000));
+      endAt = Date.now() + left*1000; // 재개 대비 남은 시간 유지
+      statusEl.textContent='일시정지';
+    });
 
-    window.onkeydown=e=>{
-      if(e.code==="Space"){ e.preventDefault(); if(status.textContent==="동작 중") pause.onclick(); else start.onclick(); }
-      if(e.key==="r"||e.key==="R"){ reset.onclick(); }
-    };
+    resetBtn.addEventListener('click', ()=>{
+      clearInterval(timer); timer=null; endAt=null; statusEl.textContent='대기';
+      updateDisplay(getSec());
+    });
 
-    updateDisplay(getSec());
+    [h,m,s].forEach(inp=> inp.addEventListener('input', ()=>{ if(!timer) updateDisplay(getSec()); }));
+
+    // 단축키
+    window.addEventListener('keydown', (e)=>{
+      if(e.code==='Space'){ e.preventDefault(); if(timer){ pauseBtn.click(); } else { startBtn.click(); } }
+      if(e.key==='r' || e.key==='R'){ resetBtn.click(); }
+    });
   </script>
 </body>
 </html>
