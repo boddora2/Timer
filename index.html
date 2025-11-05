@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>카운트다운 타이머</title>
+  <style>
+    :root { --fg:#111; --bg:#fff; --muted:#6b7280; --accent:#2563eb; --danger:#ef4444; }
+    @media (prefers-color-scheme: dark){:root{--fg:#e5e7eb;--bg:#0b0f16;--muted:#9ca3af;--accent:#60a5fa}}
+    html,body{height:100%}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,Apple SD Gothic Neo,Noto Sans KR,sans-serif;background:var(--bg);color:var(--fg);}
+    .wrap{max-width:720px;margin:0 auto;padding:24px}
+    h1{font-size:20px;margin:0 0 12px}
+    .card{border:1px solid color-mix(in oklab, var(--fg) 12%, transparent);border-radius:16px;padding:16px}
+    .grid{display:grid;gap:12px;grid-template-columns:repeat(6,1fr)}
+    .col-2{grid-column:span 2}
+    .col-6{grid-column:span 6}
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+    input[type="number"]{width:100%;border:1px solid color-mix(in oklab, var(--fg) 14%, transparent);border-radius:12px;padding:10px 12px;background:transparent;color:var(--fg);font-size:16px;appearance:textfield}
+    input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;margin:0}
+    .btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid color-mix(in oklab, var(--fg) 16%, transparent);padding:10px 14px;border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;font-weight:600}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+    .btn.destructive{border-color:var(--danger);color:var(--danger)}
+    .stack{display:flex;gap:8px;flex-wrap:wrap}
+    .center{display:flex;justify-content:center;margin:8px 0 4px}
+    .time{font-variant-numeric:tabular-nums;font-size:64px;font-weight:800}
+    progress{width:100%;height:10px;border:none;border-radius:999px;overflow:hidden;background:color-mix(in oklab, var(--fg) 10%, transparent)}
+    progress::-webkit-progress-value{background:var(--accent)}
+    .row{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>카운트다운 타이머</h1>
+    <div class="card">
+      <div class="grid" style="margin-bottom:12px">
+        <div class="col-2"><label>시간 (h)</label><input id="h" type="number" min="0" placeholder="0"></div>
+        <div class="col-2"><label>분 (m)</label><input id="m" type="number" min="0" max="59" placeholder="25"></div>
+        <div class="col-2"><label>초 (s)</label><input id="s" type="number" min="0" max="59" placeholder="0"></div>
+        <div class="col-6">
+          <label>&nbsp;</label>
+          <div class="stack">
+            <button id="start" class="btn primary">시작</button>
+            <button id="pause" class="btn">일시정지</button>
+            <button id="reset" class="btn destructive">리셋</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="center"><div id="display" class="time">00:25:00</div></div>
+      <progress id="bar" max="1" value="0"></progress>
+      <div class="row">
+        <span>단축키: Space = 시작/일시정지, R = 리셋</span>
+        <span id="status">대기</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const h=$("h"), m=$("m"), s=$("s"), start=$("start"), pause=$("pause"), reset=$("reset"),
+          display=$("display"), bar=$("bar"), status=$("status");
+    let endAt=null, remain=0, base=0, tickId=null, paused=false;
+
+    function format(t){
+      t=Math.max(0,t|0);
+      const HH=String((t/3600)|0).padStart(2,"0");
+      const MM=String(((t%3600)/60)|0).padStart(2,"0");
+      const SS=String(t%60).padStart(2,"0");
+      return `${HH}:${MM}:${SS}`;
+    }
+
+    function getSec(){
+      return (parseInt(h.value||0)*3600)+(parseInt(m.value||25)*60)+(parseInt(s.value||0));
+    }
+
+    function updateDisplay(t){
+      display.textContent=format(t);
+      bar.value=1-(t/base);
+    }
+
+    function tick(){
+      const left=((endAt-Date.now())/1000)|0;
+      updateDisplay(left);
+      if(left<=0){ clearInterval(tickId); status.textContent="완료"; }
+    }
+
+    start.onclick=()=>{
+      base=getSec(); if(base<=0)return;
+      endAt=Date.now()+base*1000; status.textContent="동작 중";
+      clearInterval(tickId); tickId=setInterval(tick,250); tick();
+    };
+
+    pause.onclick=()=>{
+      clearInterval(tickId);
+      remain=((endAt-Date.now())/1000)|0; paused=true;
+      status.textContent="일시정지";
+    };
+
+    reset.onclick=()=>{
+      clearInterval(tickId); paused=false; status.textContent="대기";
+      updateDisplay(getSec()); bar.value=0;
+    };
+
+    window.onkeydown=e=>{
+      if(e.code==="Space"){ e.preventDefault(); if(status.textContent==="동작 중") pause.onclick(); else start.onclick(); }
+      if(e.key==="r"||e.key==="R"){ reset.onclick(); }
+    };
+
+    updateDisplay(getSec());
+  </script>
+</body>
+</html>
